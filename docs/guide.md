@@ -30,8 +30,18 @@ Each step has two rows:
 - Row 1: the **state**, and the **hold** time in seconds (how long the state stays still).
 - Row 2: the **transition** to the next step, its **duration** in seconds, and the **easing**.
 
-Steps play from top to bottom. With **Loop** on, the last step changes back to the first step.
+Steps play from top to bottom. With **Loop** on, the last step changes back to the step in **Loop from step**.
 With **Loop** off, the animation stops on the last step.
+
+### Intro and loop
+
+**Loop from step** splits the timeline in two parts:
+
+- The **intro**: the steps before the selected step. They play one time, when the SVG loads.
+- The **loop**: the selected step to the last step. This part repeats.
+
+Step 1 is the default: there is no intro, and the full timeline loops. In the strip, intro blocks are dimmer.
+The scrub bar shows the intro and one pass of the loop.
 
 Rules:
 
@@ -62,6 +72,16 @@ Morph works best between similar shapes. An open eye that morphs into a closed e
 | `linear` | Constant speed. Good for wipes. |
 | `ease-out` | Fast start, soft landing. Good for `pop` and `slide`. |
 | `ease-in` | Soft start, fast end. |
+
+## Recipe: a logo that is mostly still
+
+A logo must stay calm. Use long holds and short transitions, and show the unusual state rarely.
+`data/igor-logo.timeline.json` is an example. To use it, click **Import timeline (.json)**, then **Export animated SVG**.
+
+- The intro (3.5 s, plays one time): happy → wink → a short "dangerous" face → happy. Quick changes catch the eye on page load.
+- The loop (41 s): happy and wink, each held 2.6 to 3.6 s. The holds are uneven and each change uses a different transition, so the pattern does not feel mechanical. The dangerous face shows two times for less than 1 s.
+- A long loop with uneven holds looks random. SVG SMIL has no random function, so true randomness is not possible without script.
+- Start the timeline on the state that you want as the still image: some viewers show only the first frame.
 
 ## Exports
 

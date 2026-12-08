@@ -12,6 +12,8 @@
 .problems{list-style:none;margin:10px 0 0;padding:0;font-size:11px;line-height:1.5}.problems li{padding:4px 8px;margin:4px 0;border-radius:6px;background:#141a26;border-left:3px solid #3f4d63;color:#a8b5c8}.problems li.error{border-color:#ff6b7a;color:#ffc2c8}.problems li.warn{border-color:#f0b24a;color:#f4d9a8}.problems li.ok{border-color:#2dd4a0}
 #strip{position:relative;display:flex;gap:2px;margin:14px 0 4px;height:34px}#strip .blk{flex-basis:0;min-width:3px;overflow:hidden;white-space:nowrap;font-size:9px;font-weight:700;letter-spacing:.05em;padding:0 5px;border-radius:5px;border:1px solid #2f3b52;background:#1a2231;color:#9fb0c6}#strip .blk.tr{background:#17323f;border-color:#2b6f7d;color:#7fe4ee}#strip .blk:hover{border-color:#8ba5b6}#strip #head{position:absolute;top:-3px;bottom:-3px;width:2px;background:#ffcf4d;pointer-events:none}
 .stage-drop{outline:2px dashed #35d8e6;outline-offset:-8px}.linkish.inline{display:inline;width:auto}
+
+.blk.intro{opacity:.55}
 </style>
 </head>
 <body>
@@ -28,7 +30,8 @@
       <section><div class="section-title">02 / Timeline</div>
         <div id="steps"></div>
         <button id="addStep">+ Add step</button>
-        <label class="check-row"><input id="loop" type="checkbox" checked/><span>Loop (the last step changes to the first)</span></label>
+        <label class="check-row"><input id="loop" type="checkbox" checked/><span>Loop</span></label>
+        <div class="control-row"><label for="loopFrom">Loop from step (earlier steps play once)</label><select id="loopFrom"></select></div>
       </section>
       <section><div class="section-title">03 / Finishing touches</div>
         <label class="check-row"><input id="pulse" type="checkbox" checked/><span>Subtle pulse (<code>#pulse</code>)</span></label>
@@ -96,7 +99,7 @@ const f = n => Number(n.toFixed(5)).toString();
 const EASES = {linear:[0,0,1,1], smooth:[.42,0,.58,1], 'ease-in':[.42,0,1,1], 'ease-out':[0,0,.58,1]};
 const SLIDE = 0.028, POP = 0.88;
 const cfg = {pulse:true, transparent:false};
-let lab = null, timeline = null, tracks = {}, segs = [], notes = [], total = 1, svg = null, paused = false, toastTimer = null, measureSvg = null;
+let lab = null, timeline = null, tracks = {}, segs = [], notes = [], total = 1, intro = 0, svg = null, paused = false, toastTimer = null, measureSvg = null;
 const preview = $('#preview');
 const el = (name, attrs = {}, kids = []) => {
   const e = document.createElementNS(NS, name);
@@ -230,23 +233,26 @@ function loadText(text, name = 'motion') {
 }
 
 /* ---------- Timeline model ---------- */
-const defaultTimeline = names => ({version:1, loop:true, steps: names.map(state => ({state, hold:1.4, transition:'dissolve', duration:0.6, ease:'smooth'}))});
+const defaultTimeline = names => ({version:1, loop:true, loopFrom:0, steps: names.map(state => ({state, hold:1.4, transition:'dissolve', duration:0.6, ease:'smooth'}))});
 function normalize(tl, names) {
   const steps = (tl.steps || []).filter(s => names.includes(s.state)).map(s => ({
     state: s.state, hold: Math.max(.1, isNaN(+s.hold) ? 1.4 : +s.hold), transition: TR[s.transition] ? s.transition : 'dissolve',
     duration: Math.max(0, isNaN(+s.duration) ? .6 : +s.duration), ease: EASES[s.ease] ? s.ease : 'smooth'}));
-  return steps.length ? {version:1, loop: tl.loop !== false, steps} : defaultTimeline(names);
+  const loopFrom = Math.min(Math.max(0, Math.floor(+tl.loopFrom) || 0), steps.length - 1);
+  return steps.length ? {version:1, loop: tl.loop !== false, loopFrom, steps} : defaultTimeline(names);
 }
 const stateOf = n => lab.states.find(s => s.name === n);
 const shared = (a, b) => Object.keys(stateOf(a).parts).filter(k => stateOf(b).parts[k]);
 // Hold segments {state}; transition segments {a, b, tr, ease, parts}. Same-state neighbors are a longer hold.
 function computeSegments() {
-  const S = [], N = [], n = timeline.steps.length;
-  let t = 0;
+  const S = [], N = [], n = timeline.steps.length, L = timeline.loop ? Math.min(timeline.loopFrom || 0, n - 1) : 0;
+  let t = 0, I = 0;
+  // Steps before L are the intro: they play once. The last step changes to step L, not to step 0.
   timeline.steps.forEach((st, i) => {
+    if (i === L) I = t;
     S.push({t0:t, t1:t += st.hold, state:st.state, step:i});
     if (!timeline.loop && i === n - 1) return;
-    const next = timeline.steps[(i + 1) % n];
+    const next = timeline.steps[i === n - 1 ? L : i + 1];
     let tr = st.transition, dur = st.duration, parts = [];
     if (tr === 'cut' || dur <= 0) { tr = 'cut'; dur = 0; }
     if (next.state === st.state) { if (dur) S.push({t0:t, t1:t += dur, state:st.state, step:i}); return; }
@@ -256,7 +262,7 @@ function computeSegments() {
     }
     S.push({t0:t, t1:t += dur, a:st.state, b:next.state, tr, ease:st.ease, parts, step:i});
   });
-  return {S, N, total:t};
+  return {S, N, total:t, intro:I};
 }
 
 /* ---------- Tracks ---------- */
@@ -296,7 +302,7 @@ function evalTrack(tr, prop, t) {   // at a jump (equal times) the later keyfram
 function makeTrack(P) {
   const c = [];
   for (const p of P) { const l = c[c.length - 1]; if (!(l && l.t === p.t && same(l.v, p.v))) c.push(p); }
-  const k = c.filter((p, i) => !(i > 0 && i < c.length - 1 && same(c[i - 1].v, p.v) && same(p.v, c[i + 1].v)));
+  const k = c.filter((p, i) => p.t === intro || !(i > 0 && i < c.length - 1 && same(c[i - 1].v, p.v) && same(p.v, c[i + 1].v)));   // keep the intro boundary
   return {t:k.map(p => p.t), spl:k.map(p => p.spl), v:Object.fromEntries(Object.keys(k[0].v).map(key => [key, k.map(p => p.v[key])]))};
 }
 function buildTracks() {
@@ -328,18 +334,26 @@ function buildTracks() {
 
 /* ---------- Render: one function for live SVG (at = null), static frame (at = seconds) and export ---------- */
 const varies = (tr, ...ps) => ps.some(p => tr.v[p].some(x => !same(x, tr.v[p][0])));
+// One <animate> for a plain loop. With an intro: one that plays once and freezes, then one that starts
+// at the intro end and repeats. A later begin wins in SMIL, so the loop takes over at the boundary.
 function anim(tr, attr, vals, type) {
-  const a = el(type ? 'animateTransform' : 'animate', {class:'motion', attributeName:attr, dur:f(total) + 's',
-    keyTimes: tr.t.map(t => f(t / total)).join(';'), values: vals.join(';'), calcMode:'spline',
-    keySplines: tr.spl.slice(1).map(s => EASES[s].join(' ')).join(';')});
-  if (type) a.setAttribute('type', type);
-  timeline.loop ? a.setAttribute('repeatCount', 'indefinite') : a.setAttribute('fill', 'freeze');
-  return a;
+  const one = (i0, i1, t0, t1, extra) => {
+    const a = el(type ? 'animateTransform' : 'animate', {class:'motion', attributeName:attr, dur:f(t1 - t0) + 's',
+      keyTimes: tr.t.slice(i0, i1 + 1).map(t => f((t - t0) / (t1 - t0))).join(';'), values: vals.slice(i0, i1 + 1).join(';'), calcMode:'spline',
+      keySplines: tr.spl.slice(i0 + 1, i1 + 1).map(s => EASES[s].join(' ')).join(';'), ...extra});
+    if (type) a.setAttribute('type', type);
+    return a;
+  };
+  const n = tr.t.length - 1;
+  if (!timeline.loop) return [one(0, n, 0, total, {fill:'freeze'})];
+  if (!intro) return [one(0, n, 0, total, {repeatCount:'indefinite'})];
+  const a = tr.t.indexOf(intro), b = tr.t.lastIndexOf(intro);   // a jump at the boundary: intro keeps the value before it
+  return [one(0, a, 0, intro, {fill:'freeze'}), one(b, n, intro, total, {begin:f(intro) + 's', repeatCount:'indefinite'})];
 }
 function put(node, tr, prop, attr, fmt, def, at) {   // static attribute + (live only) animation
   const v = evalTrack(tr, prop, at ?? 0), moves = varies(tr, prop);
   if (moves || v !== def) node.setAttribute(attr, fmt(v));
-  if (at == null && moves) node.append(anim(tr, attr, tr.v[prop].map(fmt)));
+  if (at == null && moves) node.append(...anim(tr, attr, tr.v[prop].map(fmt)));
 }
 function wrapState(st, at, defs) {
   const tr = tracks['w:' + st.name], [cx, cy] = st.center, box = lab.box, a = at ?? 0, ev = p => evalTrack(tr, p, a);
@@ -350,12 +364,12 @@ function wrapState(st, at, defs) {
   }
   if (varies(tr, 'scale')) {   // scale around the center of the state's bounding box
     const s = el('g', {transform:`scale(${f(ev('scale'))})`}, [el('g', {transform:`translate(${f(-cx)} ${f(-cy)})`}, [g])]);
-    if (at == null) s.append(anim(tr, 'transform', tr.v.scale.map(f), 'scale'));
+    if (at == null) s.append(...anim(tr, 'transform', tr.v.scale.map(f), 'scale'));
     g = el('g', {transform:`translate(${f(cx)} ${f(cy)})`}, [s]);
   }
   if (varies(tr, 'tx', 'ty')) {
     const m = el('g', {transform:`translate(${f(ev('tx'))} ${f(ev('ty'))})`}, [g]);
-    if (at == null) m.append(anim(tr, 'transform', tr.v.tx.map((x, i) => f(x) + ' ' + f(tr.v.ty[i])), 'translate'));
+    if (at == null) m.append(...anim(tr, 'transform', tr.v.tx.map((x, i) => f(x) + ' ' + f(tr.v.ty[i])), 'translate'));
     g = m;
   }
   const w = el('g', {id:'lab-' + st.name}, [g]);
@@ -376,7 +390,7 @@ function overlays(at) {
     const src = lab.states.map(s => s.parts[k]).find(Boolean);
     const p = el('path', {id:'lab-morph-' + k, ...src.attrs, d: polyD(evalTrack(tr, 'd', at ?? 0))});
     put(p, tr, 'opacity', 'opacity', f, 1, at);
-    if (at == null && varies(tr, 'd')) p.append(anim(tr, 'd', tr.v.d.map(polyD)));
+    if (at == null && varies(tr, 'd')) p.append(...anim(tr, 'd', tr.v.d.map(polyD)));
     out.push(p);
   }
   return out;
@@ -412,7 +426,10 @@ function renderSVG(at = null, abs = at) {
 /* ---------- UI ---------- */
 const TRANS_IDS = Object.keys(TR);
 const opts = (list, cur) => list.map(o => `<option${o === cur ? ' selected' : ''}>${o}</option>`).join('');
-function curT() { if (!svg) return 0; const t = svg.getCurrentTime(); return timeline.loop ? t % total : Math.min(t, total); }
+function curT() {   // document time -> timeline time: the intro plays once, then the rest repeats
+  if (!svg) return 0; const t = svg.getCurrentTime();
+  return !timeline.loop ? Math.min(t, total) : t < intro ? t : intro + (t - intro) % (total - intro);
+}
 function showToast(msg) {
   clearTimeout(toastTimer); const t = $('#toast'); t.textContent = msg; t.classList.add('show');
   toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
@@ -430,14 +447,16 @@ function drawUI() {
     `<input type="number" data-k="duration" min="0" step="0.1" value="${s.duration}" title="Transition (s)"${s.transition === 'cut' ? ' disabled' : ''}/>` +
     `<select data-k="ease">${opts(Object.keys(EASES), s.ease)}</select></span></div>`).join('');
   const label = s => s.state ? (s.t1 - s.t0 > .3 ? s.state : '') : s.tr + ' ' + s.a + '→' + s.b;
-  $('#strip').innerHTML = segs.map(s => `<button class="blk ${s.state ? 'hold' : 'tr'}" style="flex-grow:${Math.max(s.t1 - s.t0, .02)}" data-t="${s.t0}" title="${s.state || s.tr + ' ' + s.a + ' to ' + s.b}, ${f(s.t0)} s"></button>`).join('') + '<i id="head"></i>';
+  $('#strip').innerHTML = segs.map(s => `<button class="blk ${s.state ? 'hold' : 'tr'}${s.t1 <= intro && intro ? ' intro' : ''}" style="flex-grow:${Math.max(s.t1 - s.t0, .02)}" data-t="${s.t0}" title="${s.state || s.tr + ' ' + s.a + ' to ' + s.b}, ${f(s.t0)} s"></button>`).join('') + '<i id="head"></i>';
   [...$('#strip').querySelectorAll('.blk')].forEach((b, i) => b.textContent = label(segs[i]));
+  $('#loopFrom').innerHTML = timeline.steps.map((s, i) => `<option value="${i}"${i === (timeline.loopFrom || 0) ? ' selected' : ''}>${i + 1} (${s.state})</option>`).join('');
+  $('#loopFrom').disabled = !timeline.loop;
   $('#stateInfo').textContent = `${names.length} states: ${names.join(', ')}`;
   showProblems([...lab.problems, ...notes, ...(lab.problems.length || notes.length ? [] : [{level:'ok', msg:'No problems found.'}])]);
 }
 function rebuild(keep) {
   const now = keep ?? curT();
-  ({S:segs, N:notes, total} = computeSegments());
+  ({S:segs, N:notes, total, intro} = computeSegments());
   tracks = buildTracks();
   if (DEBUG) for (const k in tracks) console.log('[motion-lab]', k, JSON.stringify({t:tracks[k].t, spl:tracks[k].spl, v:{...tracks[k].v, d:tracks[k].v.d && '(paths)'}}));
   drawUI();
@@ -492,7 +511,7 @@ $('#steps').addEventListener('click', e => {
   if (!row || !act) return;
   const i = +row.dataset.i, j = act === 'up' ? i - 1 : i + 1;
   edit(() => {
-    if (act === 'del') { if (S.length > 1) S.splice(i, 1); }
+    if (act === 'del') { if (S.length > 1) { S.splice(i, 1); if (timeline.loopFrom > i) timeline.loopFrom--; timeline.loopFrom = Math.min(timeline.loopFrom || 0, S.length - 1); } }
     else if (j >= 0 && j < S.length) [S[i], S[j]] = [S[j], S[i]];
   });
 });
@@ -501,6 +520,7 @@ $('#addStep').onclick = () => edit(() => {
   timeline.steps.push({...last, state: names[(names.indexOf(last.state) + 1) % names.length]});
 });
 $('#loop').onchange = e => edit(() => { timeline.loop = e.target.checked; });
+$('#loopFrom').onchange = e => edit(() => { timeline.loopFrom = +e.target.value; });
 $('#pulse').onchange = e => { cfg.pulse = e.target.checked; rebuild(); };
 $('#transparent').onchange = e => { cfg.transparent = e.target.checked; rebuild(); };
 $('#playPause').onclick = () => setPaused(!paused);

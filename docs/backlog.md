@@ -7,6 +7,9 @@
 - [x] Holes in Igor's eyes and mouth: keep white shapes (Opus decision, 2026-12-08). The convention stays: morph parts have one contour. See activity log.
 - [x] Review fix: morph overlays were drawn above the states and covered white highlights and pink shapes at the first morph frame. Overlays now go under the states.
 - [x] SVG naming convention for new artwork: `docs/svg-convention.md`.
+- [x] User guide: `docs/guide.md`.
+- [x] Intro + loop: `loopFrom` in the timeline. The steps before it play one time.
+- [x] Logo timeline for Igor: `data/igor-logo.timeline.json` (3.45 s intro, 40.65 s loop).
 
 ## Later
 - [ ] Iris (circle) transition: needs a mask, because a clipPath cannot show the complement of a circle.
@@ -15,7 +18,7 @@
 - [ ] Per-part animation without a state change (a blink).
 - [ ] Import one file per state, and find the shared base by a diff.
 - [ ] Igor lab: static frames (PNG) use smoothstep, SMIL uses a bezier. Small mismatch. The generic lab fixes it; the Igor lab keeps it.
-- [ ] Put the project in git. Today it is not a repository.
+- [x] Put the project in git (2026-12-08). `tmp/` stays out: it is in `.gitignore`.
 
 - [ ] Export metadata keeps the timeline only. The pulse and transparent-background switches are not saved; a re-import resets them.
 - [ ] A morph overlay takes its fill from the outgoing part. Two parts with different fills do not blend colors.

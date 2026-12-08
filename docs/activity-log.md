@@ -90,3 +90,27 @@
 **Decided**
 - Holes: keep white highlight shapes. Morph by point interpolation needs one contour for each part. Parts with holes would need matching of each hole between states, which costs much more code for one demo.
   With a transparent background the face is see-through anyway; white highlights in the eyes are acceptable there.
+
+## Features
+
+### 2026-12-08 — Intro + loop, logo timeline, guide
+
+**Done**
+- `docs/guide.md` (user guide) and a new `README.md`. First git commit.
+- Timeline field `loopFrom`: the steps before it play one time; the last step changes to step `loopFrom`. UI: "Loop from step" select; intro blocks in the strip are dimmer.
+- SMIL: with an intro, each property gets two `<animate>`: the intro one (`fill="freeze"`), and the loop one (`begin=<intro>`, `repeatCount="indefinite"`). A later begin wins in SMIL.
+  `makeTrack` keeps the keyframe at the intro boundary, so the two halves split on an exact keyframe. A jump at the boundary: the intro keeps the value before it.
+- `curT()` maps document time to timeline time: `t < intro ? t : intro + (t - intro) % loopLength`.
+- `data/igor-logo.timeline.json`: 16 steps, `loopFrom` 3. Intro 3.45 s, loop 40.65 s. Happy and wink holds 2.6–3.6 s; "original" (dangerous) shows in the intro and two times in the loop (0.9 s, 0.7 s).
+
+**Measured**
+- Live SMIL frame (paused at document time) vs static frame (at the mapped timeline time), 200 px, 20 frames: 0 px differ (channel diff > 24) at every frame.
+  The frames cover the intro (0.5–3.44 s), the boundary (3.44, 3.46 s), the first loop pass, the second pass (44.11–74.0 s) and the third pass (84.51–95.1 s).
+- Morph happy↔wink and wink→original: no wobble at 500 px. The white highlight fades as a grey ghost during the 0.5–0.6 s change; acceptable.
+
+**Hard**
+- My first live-vs-static measurement gave about 9400 px for every frame. The cause was the harness: inline SVGs leave a line-height gap, so the second row was a few px lower than the crop. `display:block` fixed it.
+
+**Decided**
+- An intro as a list prefix (`loopFrom`), not as a second timeline. Cost of the alternative: a second editor and a second track set for a rare need.
+- Randomness: a long loop with uneven holds. SMIL has no random function. A script could randomize, but the exported SVG would then not play in `<img>`.
