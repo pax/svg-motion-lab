@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Motion Lab</title>
+<style>
+:root { color-scheme: dark; font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:#0d1018;color:#e8ebf3; font-synthesis:none; }
+*{box-sizing:border-box} body{margin:0}button,input,select{font:inherit}button{cursor:pointer;transition:background .15s,border-color .15s,transform .15s}button:active{transform:translateY(1px)}
+.layout{display:grid;grid-template-columns:348px minmax(0,1fr);min-height:100vh}.controls{background:#121722;border-right:1px solid #293041;padding:25px 24px;min-height:100vh;}.brand{display:flex;align-items:center;gap:12px;padding:0 0 24px}.brand .mark{display:grid;place-items:center;position:relative;width:43px;height:43px;border:1px solid #303a50;background:#1a2030;border-radius:12px;font-weight:900;font-size:26px;color:#fff;}.brand .mark span{font-size:8px;color:#2de7e8;position:absolute;top:8px;right:9px}.brand h1{font-size:17px;letter-spacing:-.03em;margin:0;font-weight:730}.brand em{font-size:12px;font-weight:450;font-style:normal;color:#99a6bb}.brand p{font-size:11px;color:#7f8ba0;margin:4px 0 0}section{padding:21px 0;border-top:1px solid #273041}.section-title{font-size:10px;font-weight:750;letter-spacing:.11em;color:#73859b;margin-bottom:15px}.effect-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.effect-grid button{border:1px solid #30394b;color:#d9e3f0;background:#1a2130;display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr 1fr;text-align:left;gap:2px 8px;padding:12px 10px;border-radius:10px;font-size:12px;font-weight:700;line-height:1.15;}.effect-grid button .effect-symbol{grid-row:span 2;font-size:20px;align-self:center;color:#95a7be;width:22px;text-align:center}.effect-grid button small{color:#7d8b9e;font-size:10px;font-weight:450}.effect-grid button[aria-pressed=true]{border-color:#35d8e6;background:#17323f;box-shadow:inset 0 0 0 1px #35d8e633}.effect-grid button[aria-pressed=true] .effect-symbol{color:#35d8e6}.effect-grid button:hover{border-color:#63809a}.effect-grid button.wide{grid-column:span 2;display:flex;align-items:center}.effect-grid button.wide small{margin-left:auto}.control-row{display:flex;justify-content:space-between;align-items:center;margin:15px 0 10px;font-size:12px}.control-row output{font-variant-numeric:tabular-nums;font-weight:700;color:#36dce9}.control-row select{font-size:11px;background:#1c2332;color:#d6dbe8;border:1px solid #344057;border-radius:7px;padding:6px;max-width:180px}input[type=range]{width:100%;accent-color:#21d3e2;cursor:pointer;height:10px}label.check-row{display:flex;gap:10px;align-items:center;font-size:12px;margin:12px 0;cursor:pointer}input[type=checkbox]{accent-color:#32dce7;width:16px;height:16px}.hint{font-size:11px;line-height:1.5;color:#8291a7;margin:12px 0 0}.primary,.secondary,.linkish{display:block;width:100%;margin:8px 0;border-radius:9px;padding:12px;font-size:12px;font-weight:750}.primary{background:#2cdae6;color:#10212c;border:1px solid #55eef6}.primary:hover{background:#69eaf0}.secondary{background:#1b2433;border:1px solid #30394b;color:#dee7f6}.secondary:hover{border-color:#8ba5b6}.linkish{border:none;background:none;color:#91c8d0;text-decoration:underline;font-size:11px}.controls footer{color:#708198;font-size:11px;line-height:1.7;padding:15px 0 2px}.controls code{color:#b4cadf}.main{display:flex;flex-direction:column;min-width:0;background:#0d1018;padding:26px clamp(22px,4vw,60px)}.topbar{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:750;letter-spacing:.13em;color:#a6b0c1}.live-dot{display:inline-block;width:7px;height:7px;border-radius:100%;background:#20e5bd;margin-right:8px;box-shadow:0 0 10px #20e5bd66}.separator{padding:0 8px;color:#566379}.tag{border:1px solid #303b50;color:#8299b1;border-radius:30px;padding:7px 11px;font-size:9px}.art-stage{display:flex;align-items:center;justify-content:center;flex:1;min-height:450px;padding:30px 0}.art-board{width:min(100%,550px);aspect-ratio:1;border:1px solid #3b4658;border-radius:18px;background:linear-gradient(45deg,#e9e9e9 25%,transparent 25%),linear-gradient(-45deg,#e9e9e9 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e9e9e9 75%),linear-gradient(-45deg,transparent 75%,#e9e9e9 75%),#fafafa;background-size:26px 26px;background-position:0 0,0 13px,13px -13px,-13px 0;box-shadow:0 24px 80px #0006;overflow:hidden}#preview,#preview svg{width:100%;height:100%;display:block}.transport{background:#171d29;border:1px solid #283244;border-radius:11px;display:flex;align-items:center;gap:14px;padding:13px 15px}.buttons{display:flex;gap:5px}.buttons button{background:#273248;color:#e1ebf8;border:1px solid #39465f;border-radius:7px;width:33px;height:32px;font-size:17px}.buttons button:hover{border-color:#26d7e3}.transport input{flex:1;min-width:0}.transport output{color:#a7bacd;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:83px;text-align:right}.stages{display:flex;justify-content:space-between;color:#617389;font-size:9px;font-weight:800;letter-spacing:.12em;padding:12px 7px}.insights{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:24px}.insights>div{border:1px solid #283142;background:#141a26;border-radius:11px;padding:17px 18px}.insights b{color:#dbe6f5;font-size:12px}.insights p{font-size:11px;line-height:1.6;color:#8e9cae;margin:8px 0 0}.toast{opacity:0;pointer-events:none;position:fixed;right:24px;bottom:24px;padding:12px 18px;border-radius:10px;border:1px solid #317477;background:#17303b;color:#d1faff;font-size:12px;transition:opacity .2s}.toast.show{opacity:1}@media(max-width:850px){.layout{grid-template-columns:1fr}.controls{min-height:0;order:2;border-top:1px solid #293041}.main{order:1;padding:20px 20px 35px}.art-stage{min-height:300px;padding:22px 0}.art-board{width:min(100%,450px)}.insights{grid-template-columns:1fr}.controls{padding:25px 20px}}
+.step{display:grid;grid-template-columns:20px 1fr 54px auto;gap:6px 6px;align-items:center;padding:9px 0;border-bottom:1px solid #222b3b;font-size:11px}.step .idx{grid-row:span 2;color:#5f7288;font-weight:750;text-align:center}.step select,.step input[type=number]{width:100%;min-width:0;font-size:11px;background:#1c2332;color:#d6dbe8;border:1px solid #344057;border-radius:6px;padding:5px}.step .row2{grid-column:2/5;display:grid;grid-template-columns:1fr 54px 1fr;gap:6px}.step .btns{display:flex;gap:3px}.step .btns button,#addStep{background:#222c3f;color:#cfdced;border:1px solid #38445c;border-radius:6px;font-size:11px;padding:4px 7px}#addStep{margin-top:10px;width:100%;padding:8px}.step input:disabled{opacity:.35}
+.problems{list-style:none;margin:10px 0 0;padding:0;font-size:11px;line-height:1.5}.problems li{padding:4px 8px;margin:4px 0;border-radius:6px;background:#141a26;border-left:3px solid #3f4d63;color:#a8b5c8}.problems li.error{border-color:#ff6b7a;color:#ffc2c8}.problems li.warn{border-color:#f0b24a;color:#f4d9a8}.problems li.ok{border-color:#2dd4a0}
+#strip{position:relative;display:flex;gap:2px;margin:14px 0 4px;height:34px}#strip .blk{flex-basis:0;min-width:3px;overflow:hidden;white-space:nowrap;font-size:9px;font-weight:700;letter-spacing:.05em;padding:0 5px;border-radius:5px;border:1px solid #2f3b52;background:#1a2231;color:#9fb0c6}#strip .blk.tr{background:#17323f;border-color:#2b6f7d;color:#7fe4ee}#strip .blk:hover{border-color:#8ba5b6}#strip #head{position:absolute;top:-3px;bottom:-3px;width:2px;background:#ffcf4d;pointer-events:none}
+.stage-drop{outline:2px dashed #35d8e6;outline-offset:-8px}.linkish.inline{display:inline;width:auto}
+</style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="controls">
+      <header class="brand"><div class="mark">M<span>●</span></div><div><h1>Motion <em>Lab</em></h1><p>Timeline player for SVG with states</p></div></header>
+      <section><div class="section-title">01 / Source</div>
+        <button id="openBtn" class="secondary">Open SVG…</button>
+        <input id="fileIn" type="file" accept=".svg,image/svg+xml" hidden/>
+        <p class="hint" id="fileName"></p>
+        <ul id="problems" class="problems"></ul>
+        <p class="hint">Drop an SVG on the stage too. Layout rules: <code>docs/svg-convention.md</code>.</p>
+      </section>
+      <section><div class="section-title">02 / Timeline</div>
+        <div id="steps"></div>
+        <button id="addStep">+ Add step</button>
+        <label class="check-row"><input id="loop" type="checkbox" checked/><span>Loop (the last step changes to the first)</span></label>
+      </section>
+      <section><div class="section-title">03 / Finishing touches</div>
+        <label class="check-row"><input id="pulse" type="checkbox" checked/><span>Subtle pulse (<code>#pulse</code>)</span></label>
+        <label class="check-row"><input id="transparent" type="checkbox"/><span>Transparent background</span></label>
+      </section>
+      <section><div class="section-title">04 / Export</div>
+        <button id="exportSvg" class="primary">↓ Export animated SVG</button>
+        <button id="exportPng" class="secondary">↓ Save PNG of current frame</button>
+        <button id="exportStatic" class="secondary">↓ Save static SVG of current frame</button>
+        <button id="exportJson" class="linkish">Export timeline (.json)</button>
+        <button id="importJson" class="linkish">Import timeline (.json)</button>
+        <input id="jsonIn" type="file" accept=".json,application/json" hidden/>
+      </section>
+      <footer>All offline. No external libraries or uploads.<br/>The exported SVG has no script. It keeps the timeline in <code>&lt;metadata&gt;</code>, so you can open it here again.</footer>
+    </aside>
+    <main class="main">
+      <div class="topbar"><div><span class="live-dot"></span> LIVE PREVIEW <span class="separator">/</span> <span id="stateInfo"></span></div><div class="tag">100% vector</div></div>
+      <div class="art-stage" id="stage"><div class="art-board"><div id="preview"></div></div></div>
+      <div id="strip" aria-label="Timeline strip"></div>
+      <div class="transport">
+        <div class="buttons"><button id="playPause" aria-label="Pause animation" title="Pause / play">Ⅱ</button><button id="restart" aria-label="Restart animation" title="Restart">↻</button></div>
+        <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Scrub timeline"/>
+        <output id="timeDisplay">0.00 / 0.00 s</output>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="text/plain" id="defaultSvg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254">
+<title>Igor</title>
+<desc>Igor, cyborg vampire public-data MCP mascot. Three expressions: original, wink, happy.</desc>
+<rect id="background" width="1254" height="1254" fill="#FFFFFF"/>
+<path id="ink-body" d="M951,1072 L945,1074 L939,1080 L937,1093 L943,1102 L950,1105 L957,1105 L967,1098 L970,1086 L963,1075Z M296,1071 L286,1076 L282,1084 L282,1092 L285,1098 L290,1102 L302,1104 L312,1097 L315,1087 L312,1078 L308,1074Z M923,955 L914,961 L911,974 L918,985 L929,988 L937,985 L941,981 L944,975 L944,968 L941,961 L935,956Z M320,955 L310,963 L308,974 L315,985 L327,988 L334,985 L339,980 L341,967 L338,961 L332,956Z M624,873 L616,875 L606,882 L600,893 L599,904 L603,915 L609,922 L619,927 L629,928 L640,924 L648,917 L653,906 L653,896 L649,886 L643,879 L633,874Z M737,521 L724,524 L709,535 L702,549 L701,564 L705,576 L716,589 L729,595 L743,596 L759,590 L769,580 L775,566 L775,551 L769,537 L761,529 L750,523Z M910,161 L890,153 L869,155 L856,162 L848,170 L840,185 L838,202 L842,217 L852,231 L866,240 L862,290 L860,295 L827,279 L802,272 L780,253 L754,235 L714,214 L680,201 L635,189 L584,182 L537,181 L485,187 L436,201 L410,213 L392,225 L433,232 L461,245 L411,257 L378,273 L355,290 L337,308 L316,339 L304,370 L300,390 L299,419 L305,460 L260,436 L226,423 L213,422 L203,429 L198,447 L199,481 L203,510 L217,561 L231,593 L255,630 L278,655 L304,675 L337,692 L267,717 L210,743 L171,767 L161,776 L156,785 L156,802 L166,813 L231,839 L271,860 L301,880 L276,907 L260,928 L239,961 L215,1006 L192,1059 L175,1109 L171,1130 L176,1137 L222,1157 L277,1176 L339,1193 L391,1204 L456,1214 L513,1220 L563,1223 L637,1224 L697,1222 L761,1217 L872,1200 L920,1189 L976,1173 L1051,1146 L1071,1137 L1075,1133 L1076,1124 L1060,1073 L1041,1026 L1025,993 L989,932 L968,904 L947,881 L973,864 L1014,842 L1087,813 L1093,808 L1097,801 L1097,785 L1088,772 L1053,749 L989,719 L914,692 L938,680 L963,662 L988,636 L1010,603 L1026,568 L1040,520 L1046,479 L1046,440 L1042,429 L1037,424 L1023,422 L992,433 L946,458 L941,459 L942,421 L934,381 L920,351 L908,334 L892,317 L897,243 L909,236 L919,227 L926,215 L929,203 L929,192 L926,181 L921,172Z M424,1164 L429,1157 L437,1153 L816,1153 L822,1156 L828,1164 L829,1184 L425,1185Z M989,1090 L986,1103 L976,1116 L963,1123 L948,1124 L932,1117 L925,1110 L919,1098 L863,1098 L833,1075 L785,1075 L784,1057 L838,1056 L868,1079 L919,1079 L923,1070 L931,1061 L945,1054 L957,1053 L970,1057 L980,1065 L987,1077Z M263,1094 L263,1082 L270,1066 L282,1056 L291,1053 L306,1053 L316,1057 L327,1067 L332,1078 L384,1078 L413,1056 L470,1057 L469,1075 L419,1075 L389,1097 L332,1097 L330,1104 L321,1115 L304,1123 L288,1122 L277,1116 L269,1108Z M485,975 L489,972 L554,972 L558,975 L559,990 L553,995 L546,995 L546,1106 L602,1107 L602,995 L595,995 L590,991 L590,976 L595,972 L661,973 L664,976 L664,990 L658,995 L652,995 L651,1106 L707,1107 L708,996 L701,995 L695,990 L695,977 L700,972 L765,972 L770,977 L770,990 L764,995 L757,995 L757,1107 L776,1107 L781,1109 L788,1117 L789,1133 L783,1135 L464,1134 L464,1118 L471,1109 L476,1107 L497,1107 L497,995 L489,995 L484,990Z M961,958 L963,966 L961,984 L954,995 L940,1005 L932,1007 L918,1006 L904,998 L897,988 L876,987 L870,991 L833,1035 L828,1037 L784,1036 L785,1018 L824,1018 L862,972 L868,969 L892,969 L894,959 L899,950 L907,942 L916,937 L939,937 L948,942Z M291,959 L296,950 L303,943 L314,937 L332,936 L338,938 L353,950 L359,961 L360,969 L385,969 L389,971 L429,1018 L469,1018 L470,1036 L424,1037 L418,1034 L385,994 L376,987 L357,987 L347,999 L334,1006 L319,1007 L312,1005 L301,998 L292,986 L289,976Z M447,932 L623,833 L628,833 L801,930 L803,933 L803,952 L448,953Z M1030,783 L1029,785 L996,791 L967,800 L905,828 L850,863 L806,899 L786,888 L789,873 L800,842 L819,803 L835,776 L865,734 L914,741 L954,751 L998,767Z M222,783 L254,767 L301,750 L337,741 L389,734 L418,775 L436,806 L457,852 L467,886 L446,898 L388,853 L338,823 L288,801 L248,789 L223,785Z M730,495 L756,497 L776,507 L786,516 L794,527 L802,551 L801,572 L791,595 L772,613 L748,622 L724,621 L699,609 L683,591 L677,578 L674,564 L676,543 L682,528 L689,518 L705,504Z M1004,483 L1002,507 L994,540 L981,574 L972,591 L958,611 L937,632 L921,643 L902,651 L901,648 L914,599 L918,563 L918,540 L936,523 L960,506Z M242,483 L293,510 L320,530 L330,540 L335,591 L342,621 L352,649 L351,651 L332,644 L310,629 L291,610 L277,591 L264,567 L249,526 L242,493Z M888,421 L899,430 L902,436 L902,448 L899,454 L887,463 L885,530 L883,537 L876,546 L867,553 L829,554 L826,536 L860,536 L868,527 L870,461 L860,450 L859,437 L868,424 L878,420Z M844,347 L852,360 L851,372 L842,383 L833,387 L831,398 L826,408 L766,445 L765,473 L750,470 L749,438 L751,434 L813,396 L817,382 L810,374 L808,368 L808,361 L811,353 L818,346 L829,342Z M767,333 L768,393 L726,422 L726,469 L706,475 L690,483 L679,491 L661,512 L652,531 L649,543 L649,575 L658,600 L669,616 L680,627 L703,641 L725,647 L751,647 L773,641 L794,629 L805,619 L815,606 L827,578 L879,578 L881,580 L871,631 L863,655 L849,686 L821,730 L803,751 L783,770 L745,797 L704,816 L673,824 L632,802 L624,801 L580,823 L575,823 L551,816 L523,804 L482,778 L462,761 L440,738 L409,694 L384,641 L373,607 L368,584 L364,531 L370,480 L378,454 L386,436 L404,409 L421,392 L446,376 L467,369 L478,367 L504,367 L537,376 L565,392 L591,416 L614,448 L635,415 L669,381 L687,368 L717,351 L749,338Z M882,176 L896,180 L903,187 L906,195 L906,201 L902,211 L889,220 L879,220 L869,215 L864,209 L861,199 L865,186 L871,180Z M845,118 L845,128 L852,134 L859,134 L882,126 L906,127 L921,132 L933,139 L949,154 L953,161 L960,166 L970,164 L974,158 L973,148 L953,125 L939,115 L915,105 L894,102 L873,104 L849,113Z M823,81 L823,90 L830,97 L838,97 L855,87 L879,80 L907,79 L924,82 L951,93 L967,104 L983,120 L995,136 L1005,136 L1011,129 L1011,121 L1003,108 L982,86 L960,71 L929,59 L912,56 L883,56 L866,59 L848,65 L830,74Z" fill="#101010" fill-rule="evenodd"/>
+<path id="purple-collar" d="M1029,783 L998,768 L954,752 L914,742 L865,735 L836,776 L820,803 L801,842 L790,873 L787,888 L806,898 L850,862 L905,827 L967,799 L992,791Z M223,783 L260,791 L288,800 L338,822 L388,852 L446,897 L466,886 L456,852 L435,806 L417,775 L389,735 L348,740 L301,751 L266,763Z" fill="#A23FE4" fill-rule="evenodd"/>
+<path id="cyan-cyber" d="M988,1090 L986,1077 L979,1065 L970,1058 L957,1054 L945,1055 L931,1062 L924,1070 L919,1080 L868,1080 L838,1057 L785,1057 L785,1074 L833,1074 L863,1097 L919,1097 L926,1110 L932,1116 L948,1123 L963,1122 L976,1115 L985,1103Z M951,1071 L963,1074 L968,1079 L971,1086 L968,1098 L957,1106 L950,1106 L943,1103 L936,1093 L938,1080 L945,1073Z M264,1094 L270,1108 L277,1115 L288,1121 L304,1122 L321,1114 L329,1104 L332,1096 L389,1096 L419,1074 L469,1074 L469,1057 L413,1057 L384,1079 L332,1079 L326,1067 L316,1058 L306,1054 L291,1054 L282,1057 L271,1066 L265,1078Z M296,1070 L308,1073 L313,1078 L316,1087 L313,1097 L302,1105 L290,1103 L284,1098 L281,1092 L281,1084 L285,1076Z M960,958 L948,943 L939,938 L916,938 L907,943 L900,950 L892,970 L868,970 L862,973 L824,1019 L785,1019 L785,1036 L828,1036 L833,1034 L869,991 L876,986 L897,987 L904,997 L918,1005 L932,1006 L940,1004 L950,998 L960,984 L962,977Z M920,955 L935,955 L944,965 L944,978 L933,988 L922,988 L918,986 L911,977 L911,965Z M292,959 L290,976 L293,986 L301,997 L312,1004 L319,1006 L334,1005 L347,998 L357,986 L376,986 L386,994 L418,1033 L424,1036 L469,1036 L469,1019 L429,1019 L389,972 L385,970 L360,970 L358,961 L352,950 L338,939 L332,937 L314,938 L303,944Z M320,954 L332,955 L339,961 L342,967 L340,980 L334,986 L327,989 L315,986 L310,981 L307,974 L309,963Z M730,496 L705,505 L687,522 L680,534 L676,547 L676,571 L686,594 L703,611 L724,620 L748,621 L772,612 L790,595 L799,576 L801,551 L793,527 L785,516 L776,508 L756,498Z M737,520 L750,522 L761,528 L770,537 L776,551 L776,566 L770,580 L759,591 L743,597 L729,596 L716,590 L704,576 L700,564 L701,549 L708,535 L720,525Z M882,177 L871,181 L866,186 L862,199 L864,207 L869,214 L879,219 L889,219 L901,211 L904,205 L905,195 L902,187 L896,181Z" fill="#12E5EE" fill-rule="evenodd"/>
+<g id="state-original">
+<path id="original-eye" fill="#101010" d="M428,518 L430,527 L439,536 L459,549 L459,571 L468,591 L478,601 L496,610 L515,612 L528,609 L538,604 L552,591 L561,572 L574,558 L574,553 L432,517Z"/>
+<path id="original-mouth" fill="#101010" d="M507,674 L508,680 L515,687 L535,701 L550,751 L554,754 L559,752 L578,716 L623,722 L648,721 L678,716 L696,751 L702,754 L706,750 L721,700 L736,690 L747,679 L747,672 L742,668 L736,668 L706,682 L678,690 L653,694 L613,695 L564,687 L538,678 L518,668 L511,669Z"/>
+</g>
+<g id="state-wink">
+<path id="wink-eye" fill="#101010" d="M583,585 L576,562 L562,544 L542,531 L524,526 L509,525 L481,531 L461,543 L450,554 L441,569 L437,582 L436,594 L438,600 L443,602 L462,582 L475,573 L501,564 L524,564 L543,569 L562,580 L576,593 L582,591Z"/>
+<path id="wink-mouth" fill="#101010" d="M488,668 L488,676 L491,679 L496,680 L504,674 L522,690 L535,740 L540,752 L545,756 L550,756 L557,750 L576,721 L589,726 L615,731 L646,731 L665,728 L680,723 L699,752 L706,757 L710,757 L716,752 L719,746 L732,698 L743,688 L751,689 L755,685 L753,674 L745,668 L738,668 L732,675 L703,690 L680,698 L648,704 L616,704 L577,696 L544,682 L516,663 L520,657 L520,651 L515,647 L507,648 L498,653 L493,658Z"/>
+<path fill="#101010" d="M376,539 L377,547 L384,551 L414,551 L420,546 L420,540 L416,536 L382,533Z M393,490 L391,495 L393,502 L425,521 L433,520 L435,517 L433,508 L403,487 L397,487Z M435,461 L431,467 L433,474 L448,499 L452,502 L457,502 L461,498 L461,492 L448,464 L443,460Z"/>
+<path fill="#FFFFFF" d="M716,706 L717,710 L707,741 L693,719Z M539,702 L563,716 L549,740 L538,706Z"/>
+</g>
+<g id="state-happy">
+<path id="happy-eye" fill="#101010" d="M493,511 L472,518 L458,530 L446,553 L444,575 L446,588 L451,599 L462,610 L485,619 L505,620 L523,614 L539,600 L548,581 L550,558 L541,533 L532,523 L514,513Z"/>
+<path id="happy-mouth" fill="#101010" d="M526,664 L529,683 L536,704 L547,725 L557,738 L581,758 L593,764 L615,770 L638,770 L648,768 L672,758 L688,746 L703,729 L711,716 L720,695 L726,670 L725,661 L717,657 L697,668 L672,676 L645,680 L616,680 L570,672 L536,657 L530,658Z"/>
+<path fill="#101010" d="M513,445 L506,440 L496,437 L474,437 L460,441 L444,450 L431,462 L420,480 L418,489 L422,494 L428,493 L449,471 L473,460 L510,460 L515,454Z"/>
+<path fill="#FFFFFF" d="M575,736 L578,729 L589,719 L608,711 L621,709 L640,710 L654,714 L667,721 L678,733 L677,737 L662,749 L649,755 L635,758 L617,758 L601,754 L586,746Z M702,677 L703,687 L699,702 L694,712 L688,714 L684,709 L677,686Z M550,677 L576,686 L571,704 L565,714 L560,713 L555,704 L550,687Z M481,577 L487,579 L491,584 L490,592 L483,597 L477,596 L472,590 L473,582Z M509,531 L516,531 L525,535 L531,542 L533,548 L532,557 L528,564 L517,571 L508,571 L500,567 L495,562 L492,554 L493,544 L496,539Z"/>
+<path id="happy-pink" fill="#FB90AB" fill-rule="evenodd" d="M576,734 L576,736 L589,747 L601,753 L617,757 L635,757 L649,754 L668,744 L677,735 L675,730 L664,720 L645,712 L631,710 L613,711 L599,715 L585,723Z M776,662 L776,671 L778,675 L785,681 L799,686 L819,686 L826,684 L839,675 L842,667 L841,661 L835,653 L826,648 L814,645 L803,645 L789,649 L781,654Z M414,656 L414,665 L419,672 L429,678 L444,681 L457,680 L471,674 L477,668 L479,662 L478,655 L472,647 L455,640 L437,640 L430,642 L418,649Z"/>
+</g>
+<circle id="pulse" cx="882" cy="198" r="18" fill="#12E5EE" opacity="0"/>
+</svg>
+</script>
+  <script>
+/* Motion Lab: no dependencies, no network. Native SVG SMIL for preview and export.
+   Flow: import (sanitize, validate) -> timeline -> segments -> tracks -> render (live, static, export).
+   A track is a list of keyframes for one target. SMIL and static frames both read the same track. */
+(() => {
+'use strict';
+const NS = 'http://www.w3.org/2000/svg';
+const $ = s => document.querySelector(s);
+const DEBUG = new URLSearchParams(location.search).get('debug') === '1';
+const f = n => Number(n.toFixed(5)).toString();
+const EASES = {linear:[0,0,1,1], smooth:[.42,0,.58,1], 'ease-in':[.42,0,1,1], 'ease-out':[0,0,.58,1]};
+const SLIDE = 0.028, POP = 0.88;
+const cfg = {pulse:true, transparent:false};
+let lab = null, timeline = null, tracks = {}, segs = [], notes = [], total = 1, svg = null, paused = false, toastTimer = null, measureSvg = null;
+const preview = $('#preview');
+const el = (name, attrs = {}, kids = []) => {
+  const e = document.createElementNS(NS, name);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  e.append(...kids); return e;
+};
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/* ---------- Transitions: (role, p, box) -> properties of one state wrapper ---------- */
+const whole = b => ({opacity:1, tx:0, ty:0, scale:1, clipX:b.x, clipY:b.y, clipW:b.w, clipH:b.h});
+const hidden = b => ({...whole(b), opacity:0});
+const fade = (role, p, b) => ({...whole(b), opacity: role === 'in' ? p : 1 - p});
+// Reveal: the incoming state owns the strip behind the wipe edge; the outgoing state owns the rest.
+const reveal = (horiz, fromEnd) => (role, p, b) => {
+  const v = whole(b), [o, L] = horiz ? [b.x, b.w] : [b.y, b.h], q = p * L;
+  const start = role === 'in' ? (fromEnd ? o + L - q : o) : (fromEnd ? o : o + q), len = role === 'in' ? q : L - q;
+  if (horiz) { v.clipX = start; v.clipW = len; } else { v.clipY = start; v.clipH = len; }
+  return v;
+};
+const slide = (dx, dy) => (role, p, b) => {
+  const k = role === 'in' ? -(1 - p) : p;
+  return {...fade(role, p, b), tx: dx * SLIDE * b.w * k, ty: dy * SLIDE * b.h * k};
+};
+const pop = (role, p, b) => ({...fade(role, p, b), scale: role === 'in' ? POP + (1 - POP) * p : 1 - (1 - POP) * p});
+const TR = {
+  cut: (role, p, b) => role === 'in' ? whole(b) : hidden(b),
+  dissolve: fade,
+  'reveal-l': reveal(1, 0), 'reveal-r': reveal(1, 1), 'reveal-up': reveal(0, 0), 'reveal-down': reveal(0, 1),
+  'slide-l': slide(-1, 0), 'slide-r': slide(1, 0), 'slide-up': slide(0, -1), 'slide-down': slide(0, 1),
+  pop,
+  morph: fade   // the wrappers dissolve; overlay paths do the morph
+};
+
+/* ---------- Import: sanitize, strip a previous export, read the structure, validate ---------- */
+function sanitize(root) {
+  root.querySelectorAll('script,foreignObject').forEach(n => n.remove());
+  root.querySelectorAll('*').forEach(n => [...n.attributes].forEach(a => {
+    if (/^on/i.test(a.name) || (/(^|:)href$/i.test(a.name) && /^\s*javascript:/i.test(a.value))) n.removeAttribute(a.name);
+  }));
+}
+function stripLab(root) {  // undo our own export: wrappers, clips, overlays, animations
+  root.querySelectorAll('animate,animateTransform,[id^="lab-morph-"],clipPath[id^="lab-clip-"],metadata#motion-lab-timeline').forEach(n => n.remove());
+  root.querySelectorAll('style').forEach(s => { if (/prefers-reduced-motion/.test(s.textContent)) s.remove(); });
+  root.querySelectorAll('g[id^="lab-"]').forEach(w => { const inner = w.querySelector('[id^="state-"]'); if (inner) w.replaceWith(inner); });
+  root.querySelectorAll('defs').forEach(d => { if (!d.children.length) d.remove(); });
+}
+function measure(box) {   // hidden svg for getBBox and getTotalLength
+  if (!measureSvg) {
+    measureSvg = el('svg', {'aria-hidden':'true'});
+    measureSvg.style.cssText = 'position:absolute;width:10px;height:10px;visibility:hidden;pointer-events:none';
+    document.body.appendChild(measureSvg);
+  }
+  measureSvg.setAttribute('viewBox', `${box.x} ${box.y} ${box.w} ${box.h}`);
+  return measureSvg;
+}
+function makeState(name, node, box) {
+  const m = measure(box), c = m.appendChild(node.cloneNode(true));
+  let bb = null; try { bb = c.getBBox(); } catch (e) {}
+  c.remove();
+  const st = {name, node, parts:{}, bad:[],
+    center: bb && bb.width > 0 ? [bb.x + bb.width / 2, bb.y + bb.height / 2] : [box.x + box.w / 2, box.y + box.h / 2]};
+  node.querySelectorAll('[id]').forEach(n => {
+    const id = n.getAttribute('id');
+    if (!id.startsWith(name + '-')) return;
+    const part = id.slice(name.length + 1), d = n.getAttribute('d') || '';
+    const why = n.localName !== 'path' ? 'is not a path' : n.hasAttribute('transform') ? 'has a transform' : (d.match(/[Mm]/g) || []).length !== 1 ? 'has more than one contour' : '';
+    if (why) st.bad.push({part, id, why});
+    else st.parts[part] = {id, d, attrs: Object.fromEntries([...n.attributes].filter(a => !['id','d','opacity'].includes(a.name)).map(a => [a.name, a.value]))};
+  });
+  const fill = node.getAttribute('fill');
+  if (fill) for (const p of Object.values(st.parts)) p.attrs.fill ??= fill;
+  return st;
+}
+function parseLab(root, name) {
+  const problems = [], P = (level, msg) => problems.push({level, msg});
+  const meta = root.querySelector('#motion-lab-timeline');
+  let saved = null;
+  if (meta) {
+    try { saved = JSON.parse(meta.textContent); } catch (e) { P('warn', 'The saved timeline is not valid JSON. A default timeline is used.'); }
+    stripLab(root);
+  }
+  let vb = (root.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+  if (vb.length !== 4 || vb.some(isNaN) || vb[2] <= 0 || vb[3] <= 0) {
+    P('error', 'The viewBox is missing.');
+    const w = parseFloat(root.getAttribute('width')), h = parseFloat(root.getAttribute('height'));
+    if (w > 0 && h > 0) { vb = [0, 0, w, h]; P('warn', 'Using width and height as the viewBox.'); }
+    else { P('error', 'There is no width and height either. Nothing was loaded.'); return {problems}; }
+  }
+  const box = {x:vb[0], y:vb[1], w:vb[2], h:vb[3]};
+  const seen = new Set(), dup = new Set();
+  root.querySelectorAll('[id]').forEach(n => { const id = n.getAttribute('id'); seen.has(id) ? dup.add(id) : seen.add(id); });
+  if (dup.size) P('error', 'Duplicate ids: ' + [...dup].join(', '));
+  const items = [], states = [];
+  let title = '', desc = '';
+  for (const ch of [...root.children]) {
+    const id = ch.getAttribute('id') || '', tag = ch.localName;
+    if (tag === 'title') { title = ch.textContent; continue; }
+    if (tag === 'desc') { desc = ch.textContent.replace(/\s*Exported from Motion Lab\.$/, ''); continue; }
+    if (tag === 'metadata') continue;
+    const node = document.importNode(ch, true);
+    if (tag === 'g' && /^state-[a-z0-9-]+$/.test(id)) {
+      if (states.some(s => s.name === id.slice(6))) continue;
+      const st = makeState(id.slice(6), node, box); states.push(st); items.push({k:'state', st});
+    } else items.push({k: id === 'background' ? 'bg' : id === 'pulse' ? 'pulse' : 'base', node});
+  }
+  if (!states.length) { P('error', 'No state groups found (ids like state-<name>). Nothing was loaded.'); return {problems}; }
+  if (states.length < 2) P('error', 'Fewer than 2 states. There is nothing to change between.');
+  for (const st of states) for (const b of st.bad)
+    if (states.some(o => o !== st && (o.parts[b.part] || o.bad.some(x => x.part === b.part)))) P('warn', `${b.id} ${b.why}. It will cross-fade, not morph.`);
+  return {saved, problems, lab:{name:name.replace(/\.svg$/i, ''), box, title, desc, items, states,
+    hasBg: items.some(i => i.k === 'bg'), hasPulse: items.some(i => i.k === 'pulse')}};
+}
+function loadText(text, name = 'motion') {
+  let doc = null;
+  try { doc = new DOMParser().parseFromString(text, 'image/svg+xml'); } catch (e) {}
+  const root = doc && doc.documentElement;
+  if (!root || root.localName !== 'svg' || doc.querySelector('parsererror')) {
+    showProblems([{level:'error', msg:'This is not valid SVG XML. Nothing was loaded.'}]); return false;
+  }
+  sanitize(root);
+  const r = parseLab(root, name);
+  if (!r.lab) { showProblems(r.problems); return false; }
+  lab = r.lab; lab.problems = r.problems;
+  const names = lab.states.map(s => s.name);
+  timeline = r.saved ? normalize(r.saved, names) : defaultTimeline(names);
+  $('#fileName').textContent = name;
+  $('#loop').checked = timeline.loop;
+  $('#pulse').disabled = !lab.hasPulse; $('#transparent').disabled = !lab.hasBg;
+  rebuild(0);
+  return true;
+}
+
+/* ---------- Timeline model ---------- */
+const defaultTimeline = names => ({version:1, loop:true, steps: names.map(state => ({state, hold:1.4, transition:'dissolve', duration:0.6, ease:'smooth'}))});
+function normalize(tl, names) {
+  const steps = (tl.steps || []).filter(s => names.includes(s.state)).map(s => ({
+    state: s.state, hold: Math.max(.1, isNaN(+s.hold) ? 1.4 : +s.hold), transition: TR[s.transition] ? s.transition : 'dissolve',
+    duration: Math.max(0, isNaN(+s.duration) ? .6 : +s.duration), ease: EASES[s.ease] ? s.ease : 'smooth'}));
+  return steps.length ? {version:1, loop: tl.loop !== false, steps} : defaultTimeline(names);
+}
+const stateOf = n => lab.states.find(s => s.name === n);
+const shared = (a, b) => Object.keys(stateOf(a).parts).filter(k => stateOf(b).parts[k]);
+// Hold segments {state}; transition segments {a, b, tr, ease, parts}. Same-state neighbors are a longer hold.
+function computeSegments() {
+  const S = [], N = [], n = timeline.steps.length;
+  let t = 0;
+  timeline.steps.forEach((st, i) => {
+    S.push({t0:t, t1:t += st.hold, state:st.state, step:i});
+    if (!timeline.loop && i === n - 1) return;
+    const next = timeline.steps[(i + 1) % n];
+    let tr = st.transition, dur = st.duration, parts = [];
+    if (tr === 'cut' || dur <= 0) { tr = 'cut'; dur = 0; }
+    if (next.state === st.state) { if (dur) S.push({t0:t, t1:t += dur, state:st.state, step:i}); return; }
+    if (tr === 'morph') {
+      parts = shared(st.state, next.state);
+      if (!parts.length) { tr = 'dissolve'; N.push({level:'warn', msg:`Step ${i + 1}: ${st.state} and ${next.state} share no morph part. It dissolves instead.`}); }
+    }
+    S.push({t0:t, t1:t += dur, a:st.state, b:next.state, tr, ease:st.ease, parts, step:i});
+  });
+  return {S, N, total:t};
+}
+
+/* ---------- Tracks ---------- */
+function samplePath(d, N = 96) {
+  const path = el('path', {d: d + ' Z'});
+  measure(lab.box).appendChild(path);
+  const len = path.getTotalLength(), pts = [];
+  for (let i = 0; i < N; i++) { const p = path.getPointAtLength(len * i / N); pts.push([p.x, p.y]); }
+  path.remove(); return pts;
+}
+function align(base, pts) {   // best start point and direction
+  const N = pts.length, at = (r, s, i) => pts[r ? (s - i + N * 4) % N : (s + i) % N];
+  let best = Infinity, pick = [0, 0];
+  for (let r = 0; r < 2; r++) for (let s = 0; s < N; s++) {
+    let cost = 0;
+    for (let i = 0; i < N; i += 2) { const p = at(r, s, i), a = base[i]; cost += (p[0] - a[0]) ** 2 + (p[1] - a[1]) ** 2; }
+    if (cost < best) { best = cost; pick = [r, s]; }
+  }
+  return base.map((_, i) => at(pick[0], pick[1], i));
+}
+const polyD = pts => 'M' + pts.map(p => f(p[0]) + ',' + f(p[1])).join(' L') + ' Z';
+const ptsOf = (st, k) => st.parts[k].pts ??= samplePath(st.parts[k].d);
+const lerp = (a, b, q) => Array.isArray(a) ? a.map((x, i) => lerp(x, b[i], q)) : a + (b - a) * q;
+function bezier([x1, y1, x2, y2], x) {   // same curve as SMIL keySplines
+  if (x <= 0 || x >= 1) return x;
+  let lo = 0, hi = 1, s = .5;
+  for (let i = 0; i < 40; i++) { s = (lo + hi) / 2; (3 * (1 - s) ** 2 * s * x1 + 3 * (1 - s) * s * s * x2 + s ** 3 < x) ? lo = s : hi = s; }
+  return 3 * (1 - s) ** 2 * s * y1 + 3 * (1 - s) * s * s * y2 + s ** 3;
+}
+function evalTrack(tr, prop, t) {   // at a jump (equal times) the later keyframe wins, as in SMIL
+  const T = tr.t, V = tr.v[prop], n = T.length;
+  let j = 0;
+  while (j < n - 1 && T[j + 1] <= t) j++;
+  if (j >= n - 1) return V[n - 1];
+  return lerp(V[j], V[j + 1], bezier(EASES[tr.spl[j + 1]], (t - T[j]) / (T[j + 1] - T[j])));
+}
+function makeTrack(P) {
+  const c = [];
+  for (const p of P) { const l = c[c.length - 1]; if (!(l && l.t === p.t && same(l.v, p.v))) c.push(p); }
+  const k = c.filter((p, i) => !(i > 0 && i < c.length - 1 && same(c[i - 1].v, p.v) && same(p.v, c[i + 1].v)));
+  return {t:k.map(p => p.t), spl:k.map(p => p.spl), v:Object.fromEntries(Object.keys(k[0].v).map(key => [key, k.map(p => p.v[key])]))};
+}
+function buildTracks() {
+  const {box, states} = lab, P = {}, push = (key, t, spl, v) => (P[key] ??= []).push({t, spl, v});
+  const cur = Object.fromEntries(states.map(s => [s.name, hidden(box)])), lastD = {};
+  const used = new Set(segs.flatMap(s => (s.parts || []).map(k => k)));
+  for (const sg of segs) for (const e of [0, 1]) {
+    const t = e ? sg.t1 : sg.t0, spl = e ? (sg.ease || 'linear') : 'linear', morphing = sg.parts && sg.parts.length;
+    for (const s of states) {
+      const n = s.name;
+      // a hidden state keeps its last values: they are invisible, so a jump costs nothing
+      const v = sg.state ? (n === sg.state ? whole(box) : cur[n]) : n === sg.a ? TR[sg.tr]('out', e, box) : n === sg.b ? TR[sg.tr]('in', e, box) : cur[n];
+      push('w:' + n, t, spl, v); if (e) cur[n] = v;
+      for (const k of used) if (s.parts[k]) push(`h:${n}:${k}`, t, spl, {opacity: morphing && sg.parts.includes(k) && (n === sg.a || n === sg.b) ? 0 : 1});
+    }
+    for (const k of used) {
+      const on = morphing && sg.parts.includes(k);
+      if (on) { const A = ptsOf(stateOf(sg.a), k); lastD[k] = e ? align(A, ptsOf(stateOf(sg.b), k)) : A; }
+      push('o:' + k, t, spl, {opacity: on ? 1 : 0, d: lastD[k]});
+    }
+  }
+  const out = {};
+  for (const key in P) {
+    if (key[0] === 'o') { const first = P[key].find(p => p.v.d).v.d; P[key].forEach(p => p.v.d ??= first); }
+    out[key] = makeTrack(P[key]);
+  }
+  return out;
+}
+
+/* ---------- Render: one function for live SVG (at = null), static frame (at = seconds) and export ---------- */
+const varies = (tr, ...ps) => ps.some(p => tr.v[p].some(x => !same(x, tr.v[p][0])));
+function anim(tr, attr, vals, type) {
+  const a = el(type ? 'animateTransform' : 'animate', {class:'motion', attributeName:attr, dur:f(total) + 's',
+    keyTimes: tr.t.map(t => f(t / total)).join(';'), values: vals.join(';'), calcMode:'spline',
+    keySplines: tr.spl.slice(1).map(s => EASES[s].join(' ')).join(';')});
+  if (type) a.setAttribute('type', type);
+  timeline.loop ? a.setAttribute('repeatCount', 'indefinite') : a.setAttribute('fill', 'freeze');
+  return a;
+}
+function put(node, tr, prop, attr, fmt, def, at) {   // static attribute + (live only) animation
+  const v = evalTrack(tr, prop, at ?? 0), moves = varies(tr, prop);
+  if (moves || v !== def) node.setAttribute(attr, fmt(v));
+  if (at == null && moves) node.append(anim(tr, attr, tr.v[prop].map(fmt)));
+}
+function wrapState(st, at, defs) {
+  const tr = tracks['w:' + st.name], [cx, cy] = st.center, box = lab.box, a = at ?? 0, ev = p => evalTrack(tr, p, a);
+  let g = st.node.cloneNode(true);
+  for (const [k, part] of Object.entries(st.parts)) {   // real parts hide while an overlay morphs them
+    const h = tracks[`h:${st.name}:${k}`], pe = h && g.querySelector(`[id="${part.id}"]`);
+    if (pe) put(pe, h, 'opacity', 'opacity', f, 1, at);
+  }
+  if (varies(tr, 'scale')) {   // scale around the center of the state's bounding box
+    const s = el('g', {transform:`scale(${f(ev('scale'))})`}, [el('g', {transform:`translate(${f(-cx)} ${f(-cy)})`}, [g])]);
+    if (at == null) s.append(anim(tr, 'transform', tr.v.scale.map(f), 'scale'));
+    g = el('g', {transform:`translate(${f(cx)} ${f(cy)})`}, [s]);
+  }
+  if (varies(tr, 'tx', 'ty')) {
+    const m = el('g', {transform:`translate(${f(ev('tx'))} ${f(ev('ty'))})`}, [g]);
+    if (at == null) m.append(anim(tr, 'transform', tr.v.tx.map((x, i) => f(x) + ' ' + f(tr.v.ty[i])), 'translate'));
+    g = m;
+  }
+  const w = el('g', {id:'lab-' + st.name}, [g]);
+  put(w, tr, 'opacity', 'opacity', f, 1, at);
+  const cp = ['clipX', 'clipY', 'clipW', 'clipH'], full = [box.x, box.y, box.w, box.h];
+  if (cp.some((p, i) => varies(tr, p) || tr.v[p][0] !== full[i])) {
+    const rect = el('rect');
+    ['x', 'y', 'width', 'height'].forEach((attr, i) => put(rect, tr, cp[i], attr, f, NaN, at));
+    defs.append(el('clipPath', {id:'lab-clip-' + st.name}, [rect]));
+    w.setAttribute('clip-path', `url(#lab-clip-${st.name})`);
+  }
+  return w;
+}
+function overlays(at) {
+  const out = [];
+  for (const key in tracks) if (key[0] === 'o') {
+    const k = key.slice(2), tr = tracks[key];
+    const src = lab.states.map(s => s.parts[k]).find(Boolean);
+    const p = el('path', {id:'lab-morph-' + k, ...src.attrs, d: polyD(evalTrack(tr, 'd', at ?? 0))});
+    put(p, tr, 'opacity', 'opacity', f, 1, at);
+    if (at == null && varies(tr, 'd')) p.append(anim(tr, 'd', tr.v.d.map(polyD)));
+    out.push(p);
+  }
+  return out;
+}
+function pulseEl(node, at, abs) {
+  const p = node.cloneNode(true);
+  if (at == null) p.append(el('animate', {class:'motion', attributeName:'opacity', dur:'2.3s', repeatCount:'indefinite', values:'0;0.17;0'}));
+  else { const q = (abs % 2.3) / 2.3; p.setAttribute('opacity', f(.17 * (1 - Math.abs(2 * q - 1)))); }
+  return p;
+}
+function renderSVG(at = null, abs = at) {
+  const {box} = lab, defs = el('defs'), kids = [];
+  let first = -1;
+  for (const it of lab.items) {
+    if (it.k === 'state') { if (first < 0) first = kids.length; kids.push(wrapState(it.st, at, defs)); }
+    else if (it.k === 'bg') { if (!cfg.transparent) kids.push(it.node.cloneNode(true)); }
+    else if (it.k === 'pulse') { if (cfg.pulse) kids.push(pulseEl(it.node, at, abs)); }
+    else kids.push(it.node.cloneNode(true));
+  }
+  // Morph overlays go under the states: highlights and colored shapes of a state stay on top of the morphing parts.
+  kids.splice(Math.max(first, 0), 0, ...overlays(at));
+  const root = el('svg', {viewBox:`${f(box.x)} ${f(box.y)} ${f(box.w)} ${f(box.h)}`, width:512, height:Math.round(512 * box.h / box.w), role:'img'},
+    [el('title', {}, [lab.title || 'Motion Lab animation']), el('desc', {}, [(lab.desc ? lab.desc + ' ' : '') + 'Exported from Motion Lab.'])]);
+  if (at == null) {
+    root.append(el('style', {}, ['@media (prefers-reduced-motion: reduce) { .motion {display:none!important} }']),
+      el('metadata', {id:'motion-lab-timeline'}, [JSON.stringify(timeline)]));
+  }
+  if (defs.children.length) root.append(defs);
+  root.append(...kids);
+  return new XMLSerializer().serializeToString(root);
+}
+
+/* ---------- UI ---------- */
+const TRANS_IDS = Object.keys(TR);
+const opts = (list, cur) => list.map(o => `<option${o === cur ? ' selected' : ''}>${o}</option>`).join('');
+function curT() { if (!svg) return 0; const t = svg.getCurrentTime(); return timeline.loop ? t % total : Math.min(t, total); }
+function showToast(msg) {
+  clearTimeout(toastTimer); const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+function showProblems(list) {
+  $('#problems').innerHTML = list.map(p => `<li class="${p.level}"></li>`).join('');
+  [...$('#problems').children].forEach((li, i) => li.textContent = list[i].msg);
+}
+function drawUI() {
+  const names = lab.states.map(s => s.name);
+  $('#steps').innerHTML = timeline.steps.map((s, i) => `<div class="step" data-i="${i}"><span class="idx">${i + 1}</span>` +
+    `<select data-k="state">${opts(names, s.state)}</select><input type="number" data-k="hold" min="0.1" step="0.1" value="${s.hold}" title="Hold (s)"/>` +
+    `<span class="btns"><button data-act="up">↑</button><button data-act="down">↓</button><button data-act="del">×</button></span>` +
+    `<span class="row2"><select data-k="transition">${opts(TRANS_IDS, s.transition)}</select>` +
+    `<input type="number" data-k="duration" min="0" step="0.1" value="${s.duration}" title="Transition (s)"${s.transition === 'cut' ? ' disabled' : ''}/>` +
+    `<select data-k="ease">${opts(Object.keys(EASES), s.ease)}</select></span></div>`).join('');
+  const label = s => s.state ? (s.t1 - s.t0 > .3 ? s.state : '') : s.tr + ' ' + s.a + '→' + s.b;
+  $('#strip').innerHTML = segs.map(s => `<button class="blk ${s.state ? 'hold' : 'tr'}" style="flex-grow:${Math.max(s.t1 - s.t0, .02)}" data-t="${s.t0}" title="${s.state || s.tr + ' ' + s.a + ' to ' + s.b}, ${f(s.t0)} s"></button>`).join('') + '<i id="head"></i>';
+  [...$('#strip').querySelectorAll('.blk')].forEach((b, i) => b.textContent = label(segs[i]));
+  $('#stateInfo').textContent = `${names.length} states: ${names.join(', ')}`;
+  showProblems([...lab.problems, ...notes, ...(lab.problems.length || notes.length ? [] : [{level:'ok', msg:'No problems found.'}])]);
+}
+function rebuild(keep) {
+  const now = keep ?? curT();
+  ({S:segs, N:notes, total} = computeSegments());
+  tracks = buildTracks();
+  if (DEBUG) for (const k in tracks) console.log('[motion-lab]', k, JSON.stringify({t:tracks[k].t, spl:tracks[k].spl, v:{...tracks[k].v, d:tracks[k].v.d && '(paths)'}}));
+  drawUI();
+  preview.innerHTML = renderSVG(); svg = preview.querySelector('svg');
+  if (now > 0) svg.setCurrentTime(Math.min(now, total - .001));
+  if (paused) svg.pauseAnimations();
+}
+function setPaused(p) {
+  paused = p; p ? svg.pauseAnimations() : svg.unpauseAnimations();
+  $('#playPause').textContent = p ? '▶' : 'Ⅱ'; $('#playPause').setAttribute('aria-label', p ? 'Play animation' : 'Pause animation');
+}
+function seek(sec) { setPaused(true); svg.setCurrentTime(Math.max(0, Math.min(sec, total - .0001))); }
+function download(name, content, type) {
+  const url = URL.createObjectURL(new Blob([content], {type})), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+async function savePNG() {
+  const t = curT(), u = URL.createObjectURL(new Blob([renderSVG(t, svg.getCurrentTime())], {type:'image/svg+xml;charset=utf-8'}));
+  try {
+    const img = new Image();
+    await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error('The snapshot could not be decoded')); img.src = u; });
+    const W = 1024, H = Math.round(W * lab.box.h / lab.box.w), c = document.createElement('canvas');
+    c.width = W; c.height = H; c.getContext('2d').drawImage(img, 0, 0, W, H);
+    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    if (!blob) throw new Error('PNG encoding failed');
+    download(`${lab.name}-${t.toFixed(2)}s.png`, blob, 'image/png'); showToast(`Saved PNG (${W}×${H})`);
+  } catch (e) { showToast('PNG export error: ' + e.message); console.error(e); }
+  finally { URL.revokeObjectURL(u); }
+}
+async function openFile(file) { if (file) loadText(await file.text(), file.name); }
+async function openTimeline(file) {
+  if (!file) return;
+  try { timeline = normalize(JSON.parse(await file.text()), lab.states.map(s => s.name)); $('#loop').checked = timeline.loop; rebuild(0); showToast('Timeline imported'); }
+  catch (e) { showToast('Timeline JSON error: ' + e.message); }
+}
+function edit(fn) { fn(); rebuild(); }
+
+$('#openBtn').onclick = () => $('#fileIn').click();
+$('#fileIn').onchange = e => { openFile(e.target.files[0]); e.target.value = ''; };
+$('#importJson').onclick = () => $('#jsonIn').click();
+$('#jsonIn').onchange = e => { openTimeline(e.target.files[0]); e.target.value = ''; };
+const stage = $('#stage');
+stage.ondragover = e => { e.preventDefault(); stage.classList.add('stage-drop'); };
+stage.ondragleave = () => stage.classList.remove('stage-drop');
+stage.ondrop = e => { e.preventDefault(); stage.classList.remove('stage-drop'); openFile(e.dataTransfer.files[0]); };
+$('#steps').addEventListener('change', e => {
+  const row = e.target.closest('.step'), k = e.target.dataset.k;
+  if (row && k) edit(() => { timeline.steps[+row.dataset.i][k] = e.target.type === 'number' ? Math.max(k === 'hold' ? .1 : 0, +e.target.value || 0) : e.target.value; });
+});
+$('#steps').addEventListener('click', e => {
+  const row = e.target.closest('.step'), act = e.target.dataset.act, S = timeline.steps;
+  if (!row || !act) return;
+  const i = +row.dataset.i, j = act === 'up' ? i - 1 : i + 1;
+  edit(() => {
+    if (act === 'del') { if (S.length > 1) S.splice(i, 1); }
+    else if (j >= 0 && j < S.length) [S[i], S[j]] = [S[j], S[i]];
+  });
+});
+$('#addStep').onclick = () => edit(() => {
+  const names = lab.states.map(s => s.name), last = timeline.steps[timeline.steps.length - 1];
+  timeline.steps.push({...last, state: names[(names.indexOf(last.state) + 1) % names.length]});
+});
+$('#loop').onchange = e => edit(() => { timeline.loop = e.target.checked; });
+$('#pulse').onchange = e => { cfg.pulse = e.target.checked; rebuild(); };
+$('#transparent').onchange = e => { cfg.transparent = e.target.checked; rebuild(); };
+$('#playPause').onclick = () => setPaused(!paused);
+$('#restart').onclick = () => svg.setCurrentTime(0);
+$('#scrub').oninput = e => seek(+e.target.value / 1000 * total);
+$('#strip').onclick = e => { const b = e.target.closest('.blk'); if (b) seek(+b.dataset.t); };
+$('#exportSvg').onclick = () => { download(`${lab.name}-animated.svg`, renderSVG(), 'image/svg+xml;charset=utf-8'); showToast('Exported animated SVG'); };
+$('#exportStatic').onclick = () => { download(`${lab.name}-frame.svg`, renderSVG(curT(), svg.getCurrentTime()), 'image/svg+xml;charset=utf-8'); showToast('Exported static SVG of the current frame'); };
+$('#exportPng').onclick = savePNG;
+$('#exportJson').onclick = () => { download(`${lab.name}-timeline.json`, JSON.stringify(timeline, null, 2) + '\n', 'application/json'); showToast('Saved timeline JSON'); };
+function tick() {
+  if (svg) {
+    const t = curT();
+    $('#scrub').value = Math.round(t / total * 1000);
+    $('#timeDisplay').textContent = t.toFixed(2) + ' / ' + total.toFixed(2) + ' s';
+    const h = $('#head'); if (h) h.style.left = (t / total * 100) + '%';
+  }
+  requestAnimationFrame(tick);
+}
+const src = new URLSearchParams(location.search).get('src');
+if (src && /^https?:/.test(location.protocol)) fetch(src).then(r => r.text()).then(t => loadText(t, src.split('/').pop())).catch(e => showToast('Could not fetch ' + src));
+else loadText($('#defaultSvg').textContent, 'igor.svg');
+requestAnimationFrame(tick);
+// Debug hook for tests and embedding. Exported SVGs do not need it.
+window.motionLab = {get timeline() { return timeline; }, get tracks() { return tracks; }, renderSVG, getSVG: () => svg, rebuild, loadSVG: loadText};
+})();
+  </script>
+</body>
+</html>
